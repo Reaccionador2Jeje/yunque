@@ -1,0 +1,9 @@
+[package]
+name = "yunque-system"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Portable host information for YUNQUE"
+
+[dependencies]

@@ -1,0 +1,11 @@
+[package]
+name = "yunque-network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Async TCP, UDP and DNS primitives for YUNQUE"
+
+[dependencies]
+tokio.workspace = true
+yunque-core.workspace = true

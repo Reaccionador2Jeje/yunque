@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/yunque-core",
+    "crates/yunque-network",
+    "crates/yunque-system",
+    "crates/yunque-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/Reaccionador2Jeje/yunque"
+homepage = "https://github.com/Reaccionador2Jeje/yunque"
+rust-version = "1.75"
+
+[workspace.dependencies]
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4", features = ["derive"] }
+yunque-core = { path = "crates/yunque-core" }
+yunque-network = { path = "crates/yunque-network" }
+yunque-system = { path = "crates/yunque-system" }
