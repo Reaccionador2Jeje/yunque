@@ -8,7 +8,7 @@ use yunque_network::{dns, http::HttpClient, tcp::TcpClient, tcp::TcpServer};
 #[command(
     name = "yunque",
     version,
-    about = "AtDev systems and networking toolkit"
+    about = "AtDev systems and networking toolkit",
 )]
 struct Cli {
     #[command(subcommand)]
@@ -46,9 +46,7 @@ enum NetworkCommands {
         address: String,
     },
     /// Fetch an HTTP or HTTPS URL and print its response.
-    Get {
-        url: String,
-    },
+    Get { url: String },
     /// Start a local TCP echo server.
     Serve {
         /// Address to bind. Defaults to loopback for safety.
