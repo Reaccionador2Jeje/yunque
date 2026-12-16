@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 
 use clap::{Parser, Subcommand};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use yunque_network::{dns, tcp::TcpClient, tcp::TcpServer};
+use yunque_network::{dns, http::HttpClient, tcp::TcpClient, tcp::TcpServer};
 
 #[derive(Debug, Parser)]
 #[command(name = "yunque", version, about = "AtDev systems and networking toolkit")]
@@ -41,6 +41,10 @@ enum NetworkCommands {
         /// Endpoint in host:port form.
         address: String,
     },
+    /// Fetch an HTTP or HTTPS URL and print its response.
+    Get {
+        url: String,
+    },
     /// Start a local TCP echo server.
     Serve {
         /// Address to bind. Defaults to loopback for safety.
@@ -75,6 +79,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("TCP connection successful");
                 println!("  local:  {}", client.local_addr()?);
                 println!("  remote: {}", client.peer_addr()?);
+            }
+            NetworkCommands::Get { url } => {
+                let client = HttpClient::new()?;
+                let response = client.get(&url).await?;
+                println!("HTTP status: {}", response.status);
+                if let Some(content_type) = response.content_type {
+                    println!("Content-Type: {content_type}");
+                }
+                println!("{}", String::from_utf8_lossy(&response.body));
             }
             NetworkCommands::Serve { bind } => {
                 let server = TcpServer::bind(bind).await?;
@@ -113,7 +126,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("  TCP: available");
                 println!("  UDP: available");
                 println!("  DNS: system resolver");
-                println!("  HTTP/TLS/WebSocket: planned");
+                println!("  HTTP: available");
+                println!("  HTTPS: rustls-backed; certificate validation enabled");
+                println!("  WebSocket/proxy: planned");
                 println!("  async runtime: Tokio");
             }
         },
@@ -134,7 +149,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("YUNQUE environment check");
             println!("  platform: {} / {}", info.operating_system, info.architecture);
             println!("  async runtime: Tokio");
-            println!("  TCP/UDP/DNS: compiled in");
+            println!("  TCP/UDP/DNS/HTTP(S): compiled in");
             println!("  status: ready");
         }
     }

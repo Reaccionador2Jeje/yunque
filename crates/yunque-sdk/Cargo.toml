@@ -1,0 +1,12 @@
+[package]
+name = "yunque-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Public Rust SDK facade for the YUNQUE platform"
+
+[dependencies]
+yunque-core.workspace = true
+yunque-network.workspace = true
+yunque-system.workspace = true

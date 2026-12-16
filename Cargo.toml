@@ -4,6 +4,7 @@ members = [
     "crates/yunque-core",
     "crates/yunque-network",
     "crates/yunque-system",
+    "crates/yunque-sdk",
     "crates/yunque-cli",
 ]
 
@@ -19,6 +20,7 @@ rust-version = "1.75"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 yunque-core = { path = "crates/yunque-core" }
 yunque-network = { path = "crates/yunque-network" }
 yunque-system = { path = "crates/yunque-system" }

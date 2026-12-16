@@ -1,8 +1,9 @@
 //! Asynchronous networking primitives for YUNQUE.
 //!
-//! This crate currently provides TCP, UDP and system-resolver DNS support.
+//! This crate currently provides TCP, UDP, system-resolver DNS and HTTP(S) client support.
 
 pub mod dns;
+pub mod http;
 pub mod tcp;
 pub mod udp;
 

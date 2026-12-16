@@ -9,6 +9,10 @@ pub enum YunqueError {
     #[error("I/O error: {0}")]
     Io(#[from] io::Error),
 
+    /// An HTTP client request failed.
+    #[error("HTTP error: {0}")]
+    Http(String),
+
     /// A supplied value was invalid.
     #[error("invalid input: {0}")]
     InvalidInput(String),

@@ -8,7 +8,11 @@ YUNQUE is a Rust workspace for reusable networking and systems-engineering compo
 
 ```text
 yunque-cli ───────┬──> yunque-network ──> yunque-core
-                 └──> yunque-system ───> yunque-core
+                 ├──> yunque-system
+                 └──> yunque-sdk (downstream facade)
+yunque-sdk ──────┬──> yunque-network
+                 ├──> yunque-system
+                 └──> yunque-core
 ```
 
 The core crate must not depend on CLI, operating-system presentation or higher-level services.
@@ -16,8 +20,9 @@ The core crate must not depend on CLI, operating-system presentation or higher-l
 ## Crates
 
 - **yunque-core:** shared error and result types.
-- **yunque-network:** TCP, UDP and DNS APIs. Tokio is the initial async runtime.
+- **yunque-network:** TCP, UDP, DNS and HTTP(S) client APIs. Tokio is the initial async runtime; reqwest uses rustls for HTTPS.
 - **yunque-system:** portable host information based on the Rust standard library.
+- **yunque-sdk:** ergonomic facade that re-exports the supported public APIs.
 - **yunque-cli:** argument parsing and human-readable command output.
 
 ## Networking decisions
@@ -25,8 +30,9 @@ The core crate must not depend on CLI, operating-system presentation or higher-l
 - Use established protocols and maintained libraries.
 - TCP and UDP are transport primitives, not application protocols.
 - DNS resolution delegates to the configured system resolver through Tokio.
+- HTTPS uses a maintained rustls-backed HTTP client with certificate verification enabled.
 - Do not add a custom wire protocol until a demonstrated interoperability or product requirement exists.
-- TLS will use a maintained implementation such as rustls; YUNQUE will not implement cryptography itself.
+- YUNQUE will not implement cryptography itself.
 
 ## Compatibility
 

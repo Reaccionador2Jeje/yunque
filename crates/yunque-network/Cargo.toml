@@ -4,8 +4,9 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Async TCP, UDP and DNS primitives for YUNQUE"
+description = "Async TCP, UDP, DNS and HTTP(S) primitives for YUNQUE"
 
 [dependencies]
 tokio.workspace = true
+reqwest.workspace = true
 yunque-core.workspace = true
