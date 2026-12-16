@@ -5,7 +5,11 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use yunque_network::{dns, http::HttpClient, tcp::TcpClient, tcp::TcpServer};
 
 #[derive(Debug, Parser)]
-#[command(name = "yunque", version, about = "AtDev systems and networking toolkit")]
+#[command(
+    name = "yunque",
+    version,
+    about = "AtDev systems and networking toolkit"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -91,7 +95,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             NetworkCommands::Serve { bind } => {
                 let server = TcpServer::bind(bind).await?;
-                println!("YUNQUE TCP echo server listening on {}", server.local_addr()?);
+                println!(
+                    "YUNQUE TCP echo server listening on {}",
+                    server.local_addr()?
+                );
                 println!("Press Ctrl+C to stop.");
                 loop {
                     tokio::select! {
@@ -146,8 +153,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         Commands::Doctor => {
             let info = yunque_system::SystemInfo::collect();
+            println!(
+                "  platform: {} / {}",
+                info.operating_system, info.architecture
+            );
             println!("YUNQUE environment check");
-            println!("  platform: {} / {}", info.operating_system, info.architecture);
             println!("  async runtime: Tokio");
             println!("  TCP/UDP/DNS/HTTP(S): compiled in");
             println!("  status: ready");
