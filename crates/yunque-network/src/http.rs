@@ -59,7 +59,12 @@ impl HttpClient {
     }
 
     /// Send an HTTP POST request with a caller-supplied content type and body.
-    pub async fn post(&self, url: &str, content_type: &str, body: Vec<u8>) -> Result<HttpResponse> {
+    pub async fn post(
+        &self,
+        url: &str,
+        content_type: &str,
+        body: Vec<u8>,
+    ) -> Result<HttpResponse> {
         let response = self
             .client
             .post(url)
