@@ -201,4 +201,22 @@ mod tests {
         let server = HttpServer::bind("127.0.0.1:0").await.unwrap();
         assert_ne!(server.local_addr().unwrap().port(), 0);
     }
+
+    #[tokio::test]
+    async fn development_router_serves_health_and_tracks_requests() {
+        let metrics = NetworkMetrics::default();
+        let server = HttpServer::bind("127.0.0.1:0").await.unwrap();
+        let address = server.local_addr().unwrap();
+        let app = development_router(metrics.clone());
+        let task = tokio::spawn(server.serve(app));
+
+        let response = reqwest::get(format!("http://{address}/health"))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), reqwest::StatusCode::OK);
+        assert_eq!(response.text().await.unwrap(), "ok");
+        assert_eq!(metrics.snapshot().requests_total, 1);
+
+        task.abort();
+    }
 }
