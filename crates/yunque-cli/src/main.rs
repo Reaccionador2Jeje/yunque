@@ -63,9 +63,7 @@ enum NetworkCommands {
         port: u16,
     },
     /// Test whether a TCP endpoint accepts connections.
-    Check {
-        address: String,
-    },
+    Check { address: String },
     /// Fetch an HTTP or HTTPS URL and print its response.
     Get {
         url: String,
