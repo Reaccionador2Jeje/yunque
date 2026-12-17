@@ -9,4 +9,5 @@ description = "Public Rust SDK facade for the YUNQUE platform"
 [dependencies]
 yunque-core.workspace = true
 yunque-network.workspace = true
+yunque-backend.workspace = true
 yunque-system.workspace = true

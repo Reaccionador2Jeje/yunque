@@ -14,4 +14,5 @@ path = "src/main.rs"
 clap.workspace = true
 tokio.workspace = true
 yunque-network.workspace = true
+yunque-backend.workspace = true
 yunque-system.workspace = true

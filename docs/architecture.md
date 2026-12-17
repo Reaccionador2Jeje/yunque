@@ -2,58 +2,49 @@
 
 ## Goals
 
-YUNQUE is a Rust workspace for reusable networking and systems-engineering components. It is designed for both AtDev projects and external Rust developers.
+YUNQUE is a Rust workspace for reusable networking, backend and systems-engineering components.
 
 ## Dependency direction
 
 ~~~text
-yunque-cli ───────┬──> yunque-network ──> yunque-core
-                 ├──> yunque-system
-                 └──> yunque-sdk (downstream facade)
-yunque-sdk ──────┬──> yunque-network
+yunque-cli ───────┬──> yunque-backend ──> yunque-network ──> yunque-core
+                 ├──> yunque-network
+                 └──> yunque-system
+yunque-sdk ──────┬──> yunque-backend
+                 ├──> yunque-network
                  ├──> yunque-system
                  └──> yunque-core
 ~~~
-
-The core crate must not depend on CLI, operating-system presentation or higher-level services.
 
 ## Crates
 
 - **yunque-core:** shared error and result types.
 - **yunque-network:** TCP, UDP, DNS, HTTP(S) client, HTTP server, WebSocket echo and request metrics.
-- **yunque-system:** portable host information based on the Rust standard library.
-- **yunque-sdk:** ergonomic `Yunque` facade for HTTP client configuration and captured host information, plus public re-exports for networking and system APIs.
-- **yunque-cli:** argument parsing and human-readable command output.
+- **yunque-backend:** application router, built-in service endpoints and provider-embeddable Axum router.
+- **yunque-system:** portable host information.
+- **yunque-sdk:** ergonomic facade and public re-exports.
+- **yunque-cli:** command-line interface.
 
-## SDK surface
+## Backend execution model
 
-The `Yunque` facade initializes a reusable HTTP client and captures basic host
-information. Applications can access the client through `http()` and host
-information through `system_info()`. Proxy configuration is explicit through
-`Yunque::with_proxy`; TLS verification is not disabled. The prelude also
-exports the supported HTTP server, metrics, TCP, UDP and DNS APIs.
+BackendApp owns an Axum router and exposes into_router() for hosting. Applications register method routers with route(path, methods). The same router can be served by YUNQUE's Tokio-based HTTP server or mounted inside an external runtime.
 
-## Networking decisions
+The self-hosted mode requires a running host. The embedded mode supplies reusable request handlers, not a complete serverless control plane. A provider must supply invocation scheduling, scale-to-zero, isolation, resource limits, distributed scaling and durable storage. No such provider adapter is claimed as implemented yet.
 
-- Use established protocols and maintained libraries.
-- TCP and UDP are transport primitives, not application protocols.
-- DNS resolution delegates to the configured system resolver through Tokio.
-- HTTPS uses a maintained rustls-backed HTTP client with certificate verification enabled.
-- The HTTP server and WebSocket endpoint use Axum rather than a custom protocol implementation.
-- Outbound proxying is configured through reqwest's maintained proxy support.
-- Metrics are lightweight in-process counters; they are not a replacement for a full telemetry backend.
-- YUNQUE will not implement cryptography itself.
+The CLI exposes yunque backend start for self-hosting and yunque backend info to describe execution modes.
 
-## Service endpoints
-
-The built-in development router exposes:
+## Built-in service endpoints
 
 - GET /health: health status.
-- GET /ws: WebSocket echo endpoint for text and binary frames.
+- GET /ws: WebSocket echo for text and binary frames.
 - GET /metrics: plain-text request and server-error counters.
 
-Applications can supply their own Axum router to HttpServer::serve or serve_with_shutdown.
+The /health, /ws and /metrics paths are reserved by the default BackendApp.
+
+## Security posture
+
+The CLI binds to loopback by default. Public deployment should use an explicitly configured bind address behind a firewall or reverse proxy. Authentication, configurable CORS, quotas, secret injection and tenant isolation remain production-hardening work; they are not silently enabled with insecure defaults.
 
 ## Compatibility
 
-Linux is the first target. APIs should avoid unnecessary Linux-only assumptions so Windows and macOS support can be added and tested later.
+Linux is the first target. APIs avoid unnecessary Linux-only assumptions where practical.

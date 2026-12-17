@@ -1,0 +1,16 @@
+[package]
+name = "yunque-backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Rust HTTP application and function runtime for YUNQUE"
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+yunque-core.workspace = true
+yunque-network.workspace = true
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

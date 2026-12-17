@@ -1,12 +1,6 @@
 [workspace]
 resolver = "2"
-members = [
-    "crates/yunque-core",
-    "crates/yunque-network",
-    "crates/yunque-system",
-    "crates/yunque-sdk",
-    "crates/yunque-cli",
-]
+members = ["crates/yunque-core", "crates/yunque-network", "crates/yunque-backend", "crates/yunque-system", "crates/yunque-sdk", "crates/yunque-cli"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,6 +15,8 @@ thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 clap = { version = "4", features = ["derive"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+axum = { version = "0.7", features = ["ws"] }
 yunque-core = { path = "crates/yunque-core" }
 yunque-network = { path = "crates/yunque-network" }
+yunque-backend = { path = "crates/yunque-backend" }
 yunque-system = { path = "crates/yunque-system" }
