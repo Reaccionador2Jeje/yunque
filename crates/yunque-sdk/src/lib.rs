@@ -26,10 +26,14 @@ impl Yunque {
     }
 
     /// Access the configured asynchronous HTTP client.
-    pub fn http(&self) -> &yunque_network::http::HttpClient { &self.http }
+    pub fn http(&self) -> &yunque_network::http::HttpClient {
+        &self.http
+    }
 
     /// Return host information captured when this facade was created.
-    pub fn system_info(&self) -> &yunque_system::SystemInfo { &self.system }
+    pub fn system_info(&self) -> &yunque_system::SystemInfo {
+        &self.system
+    }
 }
 
 pub use yunque_backend as backend;
