@@ -47,7 +47,11 @@ pub use axum;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use axum::{body::Body, http::{Request, StatusCode}, routing::get};
+    use axum::{
+        body::Body,
+        http::{Request, StatusCode},
+        routing::get,
+    };
     use tower::ServiceExt;
 
     async fn hello() -> &'static str {
@@ -58,14 +62,27 @@ mod tests {
     async fn app_serves_custom_routes_and_health() {
         let app = BackendApp::new().route("/hello", get(hello)).into_router();
 
-        let response = app.clone()
-            .oneshot(Request::builder().uri("/hello").body(Body::empty()).unwrap())
-            .await.unwrap();
+        let response = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/hello")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::OK);
 
         let health = app
-            .oneshot(Request::builder().uri("/health").body(Body::empty()).unwrap())
-            .await.unwrap();
+            .oneshot(
+                Request::builder()
+                    .uri("/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
         assert_eq!(health.status(), StatusCode::OK);
     }
 }
