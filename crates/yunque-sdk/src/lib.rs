@@ -3,7 +3,7 @@
 //! The SDK re-exports supported APIs and provides a small, ergonomic entry
 //! point for applications that need the common HTTP and host-information APIs.
 
-use yunque_core::Result;
+pub use yunque_core::{Result, YunqueError};
 
 /// A ready-to-use YUNQUE client facade.
 ///
@@ -43,7 +43,6 @@ impl Yunque {
     }
 }
 
-pub use yunque_core::{Result as YunqueResult, YunqueError};
 pub use yunque_network as network;
 pub use yunque_system as system;
 
