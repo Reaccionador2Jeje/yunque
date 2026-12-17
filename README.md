@@ -17,7 +17,7 @@ YUNQUE is a modular Rust platform for networking, system utilities and reusable 
 - Lightweight request and 5xx response counters.
 - CLI for DNS lookups, TCP connectivity checks, HTTP requests and local servers.
 - Basic host information and typed shared errors.
-- Public Rust SDK facade and workspace-wide CI.
+- Ergonomic Rust SDK facade with a unified `Yunque` client and workspace-wide CI.
 
 HTTPS uses rustls-backed TLS with certificate verification enabled. YUNQUE does not implement cryptography or disable TLS validation.
 
@@ -69,6 +69,35 @@ curl http://127.0.0.1:8080/metrics
 
 The WebSocket endpoint accepts a standard WebSocket connection and echoes text and binary messages. The metrics endpoint reports total requests and 5xx responses observed by the built-in router.
 
+## Use the Rust SDK
+
+Add the SDK crate to a Rust project:
+
+~~~toml
+[dependencies]
+yunque-sdk = { git = "https://github.com/Reaccionador2Jeje/yunque" }
+~~~
+
+Then use the unified facade:
+
+~~~rust
+use yunque_sdk::Yunque;
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let yunque = Yunque::new()?;
+    let response = yunque.http().get("https://example.com").await?;
+
+    println!("HTTP status: {}", response.status);
+    println!("Host OS: {}", yunque.system_info().operating_system);
+    Ok(())
+}
+~~~
+
+For outbound proxy use, construct the facade with
+`Yunque::with_proxy("http://127.0.0.1:8080")?`. TLS certificate
+verification remains enabled.
+
 ## Workspace
 
 | Crate | Responsibility |
@@ -93,8 +122,8 @@ The WebSocket endpoint accepts a standard WebSocket connection and echoes text a
 
 1. **Foundation:** workspace, shared errors, CLI and CI. (Implemented)
 2. **Network core:** TCP, UDP, DNS and HTTP(S) client. (Implemented)
-3. **Network services:** HTTP server, WebSocket echo, outbound proxy support and request metrics. (Implemented; CI verification in progress)
-4. **Developer SDK:** stable public APIs, examples and compatibility guarantees.
+3. **Network services:** HTTP server, WebSocket echo, outbound proxy support and request metrics. (Implemented; CI passed)
+4. **Developer SDK:** unified `Yunque` facade, public service exports and usage example. (Initial API implemented; compatibility policy remains)
 5. **Systems tooling:** process/resource inspection and build utilities.
 6. **1.0:** compatibility, security review, documentation and release criteria.
 
