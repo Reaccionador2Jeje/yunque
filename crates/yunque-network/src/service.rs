@@ -4,21 +4,21 @@ use std::{
     future::Future,
     net::SocketAddr,
     sync::{
-        Arc,
         atomic::{AtomicU64, Ordering},
+        Arc,
     },
 };
 
 use axum::{
-    Router,
     body::Body,
     extract::{
-        State,
         ws::{Message, WebSocket, WebSocketUpgrade},
+        State,
     },
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::get,
+    Router,
 };
 use tokio::net::{TcpListener, ToSocketAddrs};
 
@@ -57,7 +57,9 @@ impl NetworkMetrics {
     fn record(&self, status: u16) {
         self.inner.requests_total.fetch_add(1, Ordering::Relaxed);
         if status >= 500 {
-            self.inner.server_errors_total.fetch_add(1, Ordering::Relaxed);
+            self.inner
+                .server_errors_total
+                .fetch_add(1, Ordering::Relaxed);
         }
     }
 }
@@ -130,7 +132,10 @@ pub fn development_router(metrics: NetworkMetrics) -> Router {
         .route("/health", get(health))
         .route("/ws", get(websocket_endpoint))
         .route("/metrics", get(metrics_endpoint))
-        .layer(middleware::from_fn_with_state(metrics.clone(), collect_metrics))
+        .layer(middleware::from_fn_with_state(
+            metrics.clone(),
+            collect_metrics,
+        ))
         .with_state(metrics)
 }
 
