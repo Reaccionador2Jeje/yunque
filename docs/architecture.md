@@ -22,8 +22,16 @@ The core crate must not depend on CLI, operating-system presentation or higher-l
 - **yunque-core:** shared error and result types.
 - **yunque-network:** TCP, UDP, DNS, HTTP(S) client, HTTP server, WebSocket echo and request metrics.
 - **yunque-system:** portable host information based on the Rust standard library.
-- **yunque-sdk:** ergonomic facade that re-exports supported public APIs.
+- **yunque-sdk:** ergonomic `Yunque` facade for HTTP client configuration and captured host information, plus public re-exports for networking and system APIs.
 - **yunque-cli:** argument parsing and human-readable command output.
+
+## SDK surface
+
+The `Yunque` facade initializes a reusable HTTP client and captures basic host
+information. Applications can access the client through `http()` and host
+information through `system_info()`. Proxy configuration is explicit through
+`Yunque::with_proxy`; TLS verification is not disabled. The prelude also
+exports the supported HTTP server, metrics, TCP, UDP and DNS APIs.
 
 ## Networking decisions
 
