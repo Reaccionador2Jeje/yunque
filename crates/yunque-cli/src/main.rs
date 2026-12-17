@@ -11,7 +11,11 @@ use yunque_network::{
 };
 
 #[derive(Debug, Parser)]
-#[command(name = "yunque", version, about = "AtDev systems and networking toolkit")]
+#[command(
+    name = "yunque",
+    version,
+    about = "AtDev systems and networking toolkit"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -20,11 +24,20 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Commands {
     /// Networking commands.
-    Network { #[command(subcommand)] command: NetworkCommands },
+    Network {
+        #[command(subcommand)]
+        command: NetworkCommands,
+    },
     /// Run a YUNQUE HTTP backend.
-    Backend { #[command(subcommand)] command: BackendCommands },
+    Backend {
+        #[command(subcommand)]
+        command: BackendCommands,
+    },
     /// Display basic host information.
-    System { #[command(subcommand)] command: SystemCommands },
+    System {
+        #[command(subcommand)]
+        command: SystemCommands,
+    },
     /// Run basic environment checks.
     Doctor,
 }
@@ -44,15 +57,31 @@ enum BackendCommands {
 #[derive(Debug, Subcommand)]
 enum NetworkCommands {
     /// Resolve a hostname using the system DNS resolver.
-    Dns { host: String, #[arg(long, default_value_t = 0)] port: u16 },
+    Dns {
+        host: String,
+        #[arg(long, default_value_t = 0)]
+        port: u16,
+    },
     /// Test whether a TCP endpoint accepts connections.
-    Check { address: String },
+    Check {
+        address: String,
+    },
     /// Fetch an HTTP or HTTPS URL and print its response.
-    Get { url: String, #[arg(long)] proxy: Option<String> },
+    Get {
+        url: String,
+        #[arg(long)]
+        proxy: Option<String>,
+    },
     /// Start a local TCP echo server.
-    Serve { #[arg(long, default_value = "127.0.0.1:7878")] bind: SocketAddr },
+    Serve {
+        #[arg(long, default_value = "127.0.0.1:7878")]
+        bind: SocketAddr,
+    },
     /// Start a basic HTTP service.
-    ServeHttp { #[arg(long, default_value = "127.0.0.1:8080")] bind: SocketAddr },
+    ServeHttp {
+        #[arg(long, default_value = "127.0.0.1:8080")]
+        bind: SocketAddr,
+    },
     /// Show networking capabilities.
     Status,
 }
@@ -78,9 +107,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("  GET /ws      WebSocket echo");
                 println!("  GET /metrics request counters");
                 println!("Press Ctrl+C to stop.");
-                server.serve_with_shutdown(router, async {
-                    let _ = tokio::signal::ctrl_c().await;
-                }).await?;
+                server
+                    .serve_with_shutdown(router, async {
+                        let _ = tokio::signal::ctrl_c().await;
+                    })
+                    .await?;
             }
             BackendCommands::Info => {
                 println!("YUNQUE Backend execution modes");
@@ -94,7 +125,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             NetworkCommands::Dns { host, port } => {
                 let addresses = dns::resolve(&host, port).await?;
                 println!("DNS results for {host}:");
-                for address in addresses { println!("  {address}"); }
+                for address in addresses {
+                    println!("  {address}");
+                }
             }
             NetworkCommands::Check { address } => {
                 let client = TcpClient::connect(address.as_str()).await?;
@@ -116,7 +149,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             NetworkCommands::Serve { bind } => {
                 let server = TcpServer::bind(bind).await?;
-                println!("YUNQUE TCP echo server listening on {}", server.local_addr()?);
+                println!(
+                    "YUNQUE TCP echo server listening on {}",
+                    server.local_addr()?
+                );
                 println!("Press Ctrl+C to stop.");
                 loop {
                     tokio::select! {
@@ -129,13 +165,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 loop {
                                     match stream.read(&mut buffer).await {
                                         Ok(0) => break,
-                                        Ok(length) => if stream.write_all(&buffer[..length]).await.is_err() { break; },
+                                        Ok(length) => {
+                                            if stream.write_all(&buffer[..length]).await.is_err() {
+                                                break;
+                                            }
+                                        }
                                         Err(_) => break,
                                     }
                                 }
                             });
                         }
-                        _ = tokio::signal::ctrl_c() => { println!("stopping echo server"); break; }
+                        _ = tokio::signal::ctrl_c() => {
+                            println!("stopping echo server");
+                            break;
+                        }
                     }
                 }
             }
@@ -148,9 +191,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("  GET /health  health check");
                 println!("  GET /ws      WebSocket echo");
                 println!("  GET /metrics request counters");
-                server.serve_with_shutdown(app, async {
-                    let _ = tokio::signal::ctrl_c().await;
-                }).await?;
+                server
+                    .serve_with_shutdown(app, async {
+                        let _ = tokio::signal::ctrl_c().await;
+                    })
+                    .await?;
                 let snapshot = metrics.snapshot();
                 println!("Requests served: {}", snapshot.requests_total);
                 println!("Server errors: {}", snapshot.server_errors_total);
@@ -178,7 +223,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         Commands::Doctor => {
             let info = yunque_system::SystemInfo::collect();
-            println!("  platform: {} / {}", info.operating_system, info.architecture);
+            println!(
+                "  platform: {} / {}",
+                info.operating_system, info.architecture
+            );
             println!("YUNQUE environment check");
             println!("  async runtime: Tokio");
             println!("  TCP/UDP/DNS/HTTP(S): compiled in");
