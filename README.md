@@ -56,7 +56,7 @@ async fn hello() -> &'static str {
     "Hello from YUNQUE"
 }
 
-fn app() -> axum::Router {
+fn app() -> yunque_backend::axum::Router {
     BackendApp::new()
         .route("/hello", get(hello))
         .into_router()
