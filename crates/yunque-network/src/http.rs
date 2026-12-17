@@ -30,6 +30,20 @@ impl HttpClient {
         Ok(Self { client })
     }
 
+    /// Create a client that sends outbound HTTP(S) requests through a proxy.
+    ///
+    /// The proxy URL is validated by reqwest. HTTPS certificate validation
+    /// for the destination remains enabled.
+    pub fn with_proxy(proxy_url: &str) -> Result<Self> {
+        let proxy = reqwest::Proxy::all(proxy_url)
+            .map_err(|error| YunqueError::InvalidInput(error.to_string()))?;
+        let client = reqwest::Client::builder()
+            .proxy(proxy)
+            .build()
+            .map_err(|error| YunqueError::Http(error.to_string()))?;
+        Ok(Self { client })
+    }
+
     /// Send an HTTP GET request.
     pub async fn get(&self, url: &str) -> Result<HttpResponse> {
         let response = self
@@ -86,5 +100,15 @@ impl HttpClient {
             content_type: response_content_type,
             body: response_body,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_invalid_proxy_url() {
+        assert!(HttpClient::with_proxy("not a proxy URL").is_err());
     }
 }

@@ -2,7 +2,12 @@ use std::net::SocketAddr;
 
 use clap::{Parser, Subcommand};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use yunque_network::{dns, http::HttpClient, tcp::TcpClient, tcp::TcpServer};
+use yunque_network::{
+    dns,
+    http::HttpClient,
+    service::{development_router, HttpServer, NetworkMetrics},
+    tcp::{TcpClient, TcpServer},
+};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -46,11 +51,22 @@ enum NetworkCommands {
         address: String,
     },
     /// Fetch an HTTP or HTTPS URL and print its response.
-    Get { url: String },
+    Get {
+        url: String,
+        /// Optional outbound HTTP proxy, for example http://127.0.0.1:8080.
+        #[arg(long)]
+        proxy: Option<String>,
+    },
     /// Start a local TCP echo server.
     Serve {
         /// Address to bind. Defaults to loopback for safety.
         #[arg(long, default_value = "127.0.0.1:7878")]
+        bind: SocketAddr,
+    },
+    /// Start an HTTP service with health, WebSocket echo and metrics routes.
+    ServeHttp {
+        /// Address to bind. Defaults to loopback for safety.
+        #[arg(long, default_value = "127.0.0.1:8080")]
         bind: SocketAddr,
     },
     /// Show the networking capabilities included in this build.
@@ -82,8 +98,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("  local:  {}", client.local_addr()?);
                 println!("  remote: {}", client.peer_addr()?);
             }
-            NetworkCommands::Get { url } => {
-                let client = HttpClient::new()?;
+            NetworkCommands::Get { url, proxy } => {
+                let client = match proxy {
+                    Some(proxy_url) => HttpClient::with_proxy(&proxy_url)?,
+                    None => HttpClient::new()?,
+                };
                 let response = client.get(&url).await?;
                 println!("HTTP status: {}", response.status);
                 if let Some(content_type) = response.content_type {
@@ -126,14 +145,38 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
             }
+            NetworkCommands::ServeHttp { bind } => {
+                let metrics = NetworkMetrics::default();
+                let app = development_router(metrics.clone());
+                let server = HttpServer::bind(bind).await?;
+                let address = server.local_addr()?;
+
+                println!("YUNQUE HTTP service listening on http://{address}");
+                println!("  GET /health  health check");
+                println!("  GET /ws      WebSocket echo");
+                println!("  GET /metrics request counters");
+                println!("Press Ctrl+C to stop.");
+
+                server
+                    .serve_with_shutdown(app, async {
+                        let _ = tokio::signal::ctrl_c().await;
+                    })
+                    .await?;
+
+                let snapshot = metrics.snapshot();
+                println!("Requests served: {}", snapshot.requests_total);
+                println!("Server errors: {}", snapshot.server_errors_total);
+            }
             NetworkCommands::Status => {
                 println!("YUNQUE networking capabilities");
                 println!("  TCP: available");
                 println!("  UDP: available");
                 println!("  DNS: system resolver");
-                println!("  HTTP: available");
+                println!("  HTTP client/server: available");
                 println!("  HTTPS: rustls-backed; certificate validation enabled");
-                println!("  WebSocket/proxy: planned");
+                println!("  WebSocket echo: available");
+                println!("  outbound HTTP proxy: available");
+                println!("  request metrics: available");
                 println!("  async runtime: Tokio");
             }
         },
@@ -158,6 +201,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("YUNQUE environment check");
             println!("  async runtime: Tokio");
             println!("  TCP/UDP/DNS/HTTP(S): compiled in");
+            println!("  HTTP server/WebSocket/proxy/metrics: compiled in");
             println!("  status: ready");
         }
     }
